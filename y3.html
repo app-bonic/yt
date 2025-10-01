@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Player - Puna Kontrola i Mobilni AutoPlay Rješenje</title>
+    <title>Video Player - Definitivno Mobilno Rješenje</title>
     
     <style>
-        /* CSS STILOVI (Ostaju isti) */
+        /* CSS STILOVI */
         
         body {
+            /* Osnovni izgled stranice */
             background-color: #f0f0f0; 
             margin: 0;
             padding: 0;
@@ -61,19 +62,38 @@
             z-index: 1; 
         }
 
-        /* 4. STILOVI ZA UVODNI EKRAN I ODBROJAVANJE */
+        /* 4. AŽURIRANI STILOVI ZA UVODNI EKRAN */
         #intro-screen {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
             background-color: #007bff; 
             display: flex;
+            flex-direction: column; 
             justify-content: center;
             align-items: center;
             z-index: 150; 
             transition: opacity 1s ease-out; 
         }
         
+        #start-button {
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #28a745; /* Zelena */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.2s;
+        }
+
+        #start-button:hover {
+            background-color: #218838;
+        }
+
         /* 5. STILOVI ZA Oznaku UŽIVO */
         #live-indicator {
             position: absolute;
@@ -113,7 +133,6 @@
             background-color: transparent; 
             z-index: 100;
         }
-        #countdown-number { color: white; font-size: 8em; font-weight: 700; font-family: Arial, sans-serif; }
         .hide-intro { opacity: 0; pointer-events: none; }
     </style>
 </head>
@@ -138,7 +157,8 @@
             </iframe>
 
             <div id="intro-screen">
-                <div id="countdown-number">5</div>
+                <div style="color: white; font-size: 2em; margin-bottom: 10px;">Dodirnite za gledanje</div>
+                <button id="start-button">POKRENI STREAM</button> 
             </div>
 
             <div id="live-indicator">UŽIVO</div>
@@ -181,24 +201,24 @@
             const fullscreenButton = document.getElementById('fullscreen-button');
             const qualityButton = document.getElementById('quality-button');
             const exitFullscreenButton = document.getElementById('exit-fullscreen-button');
+            const startButton = document.getElementById('start-button'); // NOVO
             
             const containerElement = document.getElementById('youtube-container'); 
             const introScreen = document.getElementById('intro-screen');
-            const countdownElement = document.getElementById('countdown-number');
-
-            // ------------------------------------------------------------------
-            // AGRESIVNA STRATEGIJA ZA POUZDAN AUTO PLAY NA MOBITELU
-            // ------------------------------------------------------------------
-            // 1. Uvijek utišavamo na player ready
-            player.mute(); 
             
-            // 2. Eksplicitno pokrećemo video s malom odgodom (100 ms)
-            // Ova odgoda omogućuje pregledniku da završi inicijalizaciju DOM-a, 
-            // što drastično povećava vjerojatnost uspješnog autoplay-a.
-            setTimeout(() => {
+            // --- FUNKCIJA POKRETANJA NAKON KLIKA KORISNIKA ---
+            function startVideo() {
+                // Mutiraj i Pokreni (Ovo sada radi jer je pozvano unutar događaja klika)
+                player.mute(); 
                 player.playVideo();
-            }, 100); 
-            // ------------------------------------------------------------------
+                
+                // Ukloni uvodni ekran
+                introScreen.classList.add('hide-intro');
+                setTimeout(() => { introScreen.remove(); }, 1000); 
+            }
+
+            // --- POVEŽI KLIK S POKRETANJEM VIDEA ---
+            startButton.addEventListener('click', startVideo);
 
             
             // --- KONTROLA KVALITETE ---
@@ -228,18 +248,6 @@
             
             qualityButton.addEventListener('click', setNextQuality);
 
-
-            // --- ODBROJAVANJE I UVOD ---
-            let count = 5;
-            const countdownInterval = setInterval(() => {
-                count--;
-                countdownElement.textContent = count;
-                if (count === 0) {
-                    clearInterval(countdownInterval);
-                    introScreen.classList.add('hide-intro');
-                    setTimeout(() => { introScreen.remove(); }, 1000); 
-                }
-            }, 1000);
 
             // --- KONTROLA ZVUKA ---
             soundButton.addEventListener('click', function() {
@@ -292,13 +300,14 @@
 
                 function handleOrientationChange(mql) {
                     if (mql.matches) {
+                        // Samo uđi u FS, video se pokreće na gumb!
                         fullscreenButton.click(); 
                     } else {
                         exitFullscreen();
                     }
                 }
                 mediaQuery.addListener(handleOrientationChange);
-                handleOrientationChange(mediaQuery);
+                // NE POKREĆEMO ODMAH: Dopusti korisniku da pritisne start prije FS-a.
             }
         }
 
